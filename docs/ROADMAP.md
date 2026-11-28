@@ -30,3 +30,8 @@ Config/state files containing credentials are owner-only; no secrets appear in l
 
 ## Release target
 Maintain the current 2.6.x line until config security, binary provenance and physical H700 tests are documented. No release is created by this change.
+
+## Release readiness verification — 2026-11-28
+
+- Workflow evidence: https://github.com/SilverCrow2323/muOS-Rt-Tailscale/actions/runs/46179561226.
+- The `checks` job passed on `888a146`. This validates the host-side checks for the current configuration-protection change. It does not prove a live Tailscale login, daemon connectivity, route behavior or persistence on an H700 device.
