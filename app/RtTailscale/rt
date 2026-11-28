@@ -39,9 +39,29 @@ VERSION_FILE="$APP_DIR/VERSION"
 mkdir -p "$RUN" "$APP_DIR/config" 2>/dev/null
 
 # ---------------------------------------------------------------- config ---
+CONF_PATH_SAFE() {
+	[ ! -L "$APP_DIR" ] || return 1
+	[ ! -L "$APP_DIR/config" ] || return 1
+	[ ! -L "$CONF" ] || return 1
+	[ ! -L "$CONF.tmp" ] || return 1
+}
+
+CONF_KEY_SAFE() {
+	case "$1" in
+		''|*[!A-Z0-9_]*) return 1 ;;
+	esac
+}
+
+CONF_VALUE_SAFE() {
+	! printf '%s' "$1" | LC_ALL=C grep -q '[[:cntrl:]]'
+}
+
 CONF_DEFAULTS() {
+	CONF_PATH_SAFE || return 1
 	[ -f "$CONF" ] && return 0
-	cat >"$CONF" <<'CFG'
+	(
+		umask 077
+		cat >"$CONF.tmp" <<'CFG'
 # Rt:Tailscale-K :: configuration (KEY=VALUE, one per line)
 PANEL=1
 PANEL_PORT=8077
@@ -55,21 +75,32 @@ HTTP_PROXY=
 TS_EXTRA=
 WIFI_WAIT=120
 CFG
+	) || return 1
+	CONF_PATH_SAFE || return 1
+	chmod 600 "$CONF.tmp" 2>/dev/null || return 1
+	mv -f "$CONF.tmp" "$CONF" || return 1
 	chmod 600 "$CONF" 2>/dev/null || return 1
 }
 CONF_DEFAULTS
 
 CONF_GET() {
+	CONF_PATH_SAFE && CONF_KEY_SAFE "$1" || return 1
 	_V=$(sed -n "s/^$1=//p" "$CONF" 2>/dev/null | tail -n 1)
 	if [ -n "$_V" ]; then printf '%s' "$_V"; else printf '%s' "$2"; fi
 }
 
 CONF_SET() {
-	touch "$CONF"
-	grep -v "^$1=" "$CONF" >"$CONF.tmp" 2>/dev/null
-	printf '%s=%s\n' "$1" "$2" >>"$CONF.tmp"
+	CONF_PATH_SAFE && CONF_KEY_SAFE "$1" && CONF_VALUE_SAFE "$2" || return 1
+	[ -f "$CONF" ] || : >"$CONF" || return 1
+	CONF_PATH_SAFE || return 1
+	(
+		umask 077
+		grep -v "^$1=" "$CONF" >"$CONF.tmp" 2>/dev/null || exit 1
+		printf '%s=%s\n' "$1" "$2" >>"$CONF.tmp"
+	) || return 1
+	CONF_PATH_SAFE || return 1
 	chmod 600 "$CONF.tmp" 2>/dev/null || return 1
-	mv "$CONF.tmp" "$CONF"
+	mv -f "$CONF.tmp" "$CONF" || return 1
 	chmod 600 "$CONF" 2>/dev/null || return 1
 }
 
