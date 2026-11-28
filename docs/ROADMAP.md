@@ -9,7 +9,9 @@
 ## M1 — Credential and configuration hardening
 - [x] Keep panel PIN/key owner-only.
 - [x] Keep proxy credentials and service configuration owner-only.
-- [ ] Add regression tests for invalid config keys, malformed URLs and redaction of secrets in diagnostics.
+- [x] Add regression tests for invalid config keys, newline/control-character injection, symlink redirection and owner-only config permissions.
+- [ ] Add malformed URL and secret-redaction diagnostics tests.
+  - Evidence: [Quality run #46179381956](https://github.com/SilverCrow2323/muOS-Rt-Tailscale/actions/runs/46179381956) passed on `bf0d113`.
 - [ ] Verify state migration never overwrites an existing node identity.
 
 ## M2 — Device integration
