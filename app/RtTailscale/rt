@@ -53,6 +53,10 @@ CONF_KEY_SAFE() {
 }
 
 CONF_VALUE_SAFE() {
+	case "$1" in
+		*'
+'*) return 1 ;;
+	esac
 	! printf '%s' "$1" | LC_ALL=C grep -q '[[:cntrl:]]'
 }
 
