@@ -58,7 +58,10 @@ CONF_VALUE_SAFE() {
 
 CONF_DEFAULTS() {
 	CONF_PATH_SAFE || return 1
-	[ -f "$CONF" ] && return 0
+	if [ -f "$CONF" ]; then
+		chmod 600 "$CONF" 2>/dev/null || return 1
+		return 0
+	fi
 	(
 		umask 077
 		cat >"$CONF.tmp" <<'CFG'
@@ -95,7 +98,7 @@ CONF_SET() {
 	CONF_PATH_SAFE || return 1
 	(
 		umask 077
-		grep -v "^$1=" "$CONF" >"$CONF.tmp" 2>/dev/null || exit 1
+		grep -v "^$1=" "$CONF" >"$CONF.tmp" 2>/dev/null || [ "$?" -eq 1 ] || exit 1
 		printf '%s=%s\n' "$1" "$2" >>"$CONF.tmp"
 	) || return 1
 	CONF_PATH_SAFE || return 1
