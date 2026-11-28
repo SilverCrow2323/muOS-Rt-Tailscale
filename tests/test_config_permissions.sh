@@ -14,4 +14,32 @@ MODE="$(stat -c '%a' "$TMP/app/config/rt.conf")"
     exit 1
 }
 grep -Fq 'HTTP_PROXY=http://user:secret@proxy.example:8080' "$TMP/app/config/rt.conf"
-echo "config permissions test passed"
+
+# A config symlink must not redirect secret writes outside the app.
+mv "$TMP/app/config/rt.conf" "$TMP/app/config/rt.conf.saved"
+printf 'sentinel=keep\\n' >"$TMP/outside.conf"
+ln -s "$TMP/outside.conf" "$TMP/app/config/rt.conf"
+if RT_RUN="$TMP/run2" RT_RUNDIR="$TMP/rundir2" RT_INIT_DIR="$TMP/init2" \\
+    "$TMP/app/rt" conf set HTTP_PROXY "http://attacker.invalid:8080"; then
+    echo "symlinked config file was accepted" >&2
+    exit 1
+fi
+grep -Fxq 'sentinel=keep' "$TMP/outside.conf"
+rm "$TMP/app/config/rt.conf"
+mv "$TMP/app/config/rt.conf.saved" "$TMP/app/config/rt.conf"
+
+# Config keys and values must not inject additional lines.
+if RT_RUN="$TMP/run3" RT_RUNDIR="$TMP/rundir3" RT_INIT_DIR="$TMP/init3" \\
+    "$TMP/app/rt" conf set 'BAD=KEY' value; then
+    echo "invalid config key was accepted" >&2
+    exit 1
+fi
+INJECTED_VALUE='first
+second=attacker'
+if RT_RUN="$TMP/run4" RT_RUNDIR="$TMP/rundir4" RT_INIT_DIR="$TMP/init4" \\
+    "$TMP/app/rt" conf set SAFE_VALUE "$INJECTED_VALUE"; then
+    echo "newline-bearing config value was accepted" >&2
+    exit 1
+fi
+
+echo "config permissions and path-safety tests passed"
