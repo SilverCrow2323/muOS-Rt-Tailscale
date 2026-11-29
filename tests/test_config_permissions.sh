@@ -62,7 +62,7 @@ mv "$TMP/app/config.saved" "$TMP/app/config"
 echo "PASS: symlinked config directory rejected before writes"
 
 # A symlinked temporary file must not redirect atomic config replacement.
-printf 'sentinel=temp-keep\\n' >"$TMP/outside.tmp"
+printf 'sentinel=temp-keep\n' >"$TMP/outside.tmp"
 ln -s "$TMP/outside.tmp" "$TMP/app/config/rt.conf.tmp"
 if RT_RUN="$TMP/run6" RT_RUNDIR="$TMP/rundir6" RT_INIT_DIR="$TMP/init6" \
     "$TMP/app/rt" conf set HTTP_PROXY "http://attacker.invalid:8080"; then
