@@ -42,4 +42,31 @@ if RT_RUN="$TMP/run4" RT_RUNDIR="$TMP/rundir4" RT_INIT_DIR="$TMP/init4" \
     exit 1
 fi
 
+# A symlinked config directory must be rejected before mkdir or secret writes.
+mv "$TMP/app/config" "$TMP/app/config.saved"
+mkdir -p "$TMP/outside-config"
+ln -s "$TMP/outside-config" "$TMP/app/config"
+if RT_RUN="$TMP/run5" RT_RUNDIR="$TMP/rundir5" RT_INIT_DIR="$TMP/init5" \
+    "$TMP/app/rt" conf set HTTP_PROXY "http://attacker.invalid:8080"; then
+    echo "symlinked config directory was accepted" >&2
+    exit 1
+fi
+[ ! -e "$TMP/outside-config/rt.conf" ] && [ ! -e "$TMP/outside-config/rt.conf.tmp" ] || {
+    echo "symlinked config directory received a write" >&2
+    exit 1
+}
+rm "$TMP/app/config"
+mv "$TMP/app/config.saved" "$TMP/app/config"
+
+# A symlinked temporary file must not redirect atomic config replacement.
+printf 'sentinel=temp-keep\\n' >"$TMP/outside.tmp"
+ln -s "$TMP/outside.tmp" "$TMP/app/config/rt.conf.tmp"
+if RT_RUN="$TMP/run6" RT_RUNDIR="$TMP/rundir6" RT_INIT_DIR="$TMP/init6" \
+    "$TMP/app/rt" conf set HTTP_PROXY "http://attacker.invalid:8080"; then
+    echo "symlinked config temporary file was accepted" >&2
+    exit 1
+fi
+grep -Fxq 'sentinel=temp-keep' "$TMP/outside.tmp"
+rm "$TMP/app/config/rt.conf.tmp"
+
 echo "config permissions and path-safety tests passed"
