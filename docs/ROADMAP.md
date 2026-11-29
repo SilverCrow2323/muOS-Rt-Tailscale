@@ -35,3 +35,10 @@ Maintain the current 2.6.x line until config security, binary provenance and phy
 
 - Workflow evidence: https://github.com/SilverCrow2323/muOS-Rt-Tailscale/actions/runs/46179561226.
 - The `checks` job passed on `888a146`. This validates the host-side checks for the current configuration-protection change. It does not prove a live Tailscale login, daemon connectivity, route behavior or persistence on an H700 device.
+
+## Configuration path-safety regression verification — 2026-11-29
+
+- [x] Make the newline-injection fixture construct an actual embedded newline with printf; add a separate assertion that a literal backslash-n remains a single safe value.
+- [x] Add per-stage test output for owner-only config creation, symlinked config file/directory, invalid key/newline rejection and symlinked temporary-file refusal.
+- Evidence: [quality run #46280497123](https://github.com/SilverCrow2323/muOS-Rt-Tailscale/actions/runs/46280497123) passed on 114e1bb.
+- This remains host-side path-safety evidence. Physical muOS boot, Tailscale login, TUN/userspace routing, Taildrop and recovery tests remain open.
