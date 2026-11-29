@@ -36,7 +36,7 @@ INIT_SCRIPT="$INIT_DIR/rttailscale.sh"
 
 VERSION_FILE="$APP_DIR/VERSION"
 
-mkdir -p "$RUN" "$APP_DIR/config" 2>/dev/null
+mkdir -p "$RUN" 2>/dev/null
 
 # ---------------------------------------------------------------- config ---
 CONF_PATH_SAFE() {
@@ -61,6 +61,10 @@ CONF_VALUE_SAFE() {
 }
 
 CONF_DEFAULTS() {
+	CONF_PATH_SAFE || return 1
+	if [ ! -d "$APP_DIR/config" ]; then
+		mkdir -p "$APP_DIR/config" 2>/dev/null || return 1
+	fi
 	CONF_PATH_SAFE || return 1
 	if [ -f "$CONF" ]; then
 		chmod 600 "$CONF" 2>/dev/null || return 1
