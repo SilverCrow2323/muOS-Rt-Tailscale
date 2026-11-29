@@ -14,6 +14,7 @@ MODE="$(stat -c '%a' "$TMP/app/config/rt.conf")"
     exit 1
 }
 grep -Fq 'HTTP_PROXY=http://user:secret@proxy.example:8080' "$TMP/app/config/rt.conf"
+echo "PASS: private config file created with mode 600"
 
 # A config symlink must not redirect secret writes outside the app.
 mv "$TMP/app/config/rt.conf" "$TMP/app/config/rt.conf.saved"
@@ -27,6 +28,7 @@ fi
 grep -Fxq 'sentinel=keep' "$TMP/outside.conf"
 rm "$TMP/app/config/rt.conf"
 mv "$TMP/app/config/rt.conf.saved" "$TMP/app/config/rt.conf"
+echo "PASS: symlinked config file rejected without changing its target"
 
 # Config keys and values must not inject additional lines.
 if RT_RUN="$TMP/run3" RT_RUNDIR="$TMP/rundir3" RT_INIT_DIR="$TMP/init3" \
@@ -34,13 +36,13 @@ if RT_RUN="$TMP/run3" RT_RUNDIR="$TMP/rundir3" RT_INIT_DIR="$TMP/init3" \
     echo "invalid config key was accepted" >&2
     exit 1
 fi
-INJECTED_VALUE='first
-second=attacker'
+INJECTED_VALUE=$(printf 'first\nsecond=attacker')
 if RT_RUN="$TMP/run4" RT_RUNDIR="$TMP/rundir4" RT_INIT_DIR="$TMP/init4" \
     "$TMP/app/rt" conf set SAFE_VALUE "$INJECTED_VALUE"; then
     echo "newline-bearing config value was accepted" >&2
     exit 1
 fi
+echo "PASS: invalid keys and newline-bearing values rejected"
 
 # A symlinked config directory must be rejected before mkdir or secret writes.
 mv "$TMP/app/config" "$TMP/app/config.saved"
@@ -57,6 +59,7 @@ fi
 }
 rm "$TMP/app/config"
 mv "$TMP/app/config.saved" "$TMP/app/config"
+echo "PASS: symlinked config directory rejected before writes"
 
 # A symlinked temporary file must not redirect atomic config replacement.
 printf 'sentinel=temp-keep\\n' >"$TMP/outside.tmp"
@@ -68,5 +71,6 @@ if RT_RUN="$TMP/run6" RT_RUNDIR="$TMP/rundir6" RT_INIT_DIR="$TMP/init6" \
 fi
 grep -Fxq 'sentinel=temp-keep' "$TMP/outside.tmp"
 rm "$TMP/app/config/rt.conf.tmp"
+echo "PASS: symlinked temporary file rejected without changing its target"
 
 echo "config permissions and path-safety tests passed"
