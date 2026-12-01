@@ -59,3 +59,8 @@ in the background (PID saved so *Cancel* can kill it), reads `AuthURL` from `sta
 Python standard library only. HMAC-SHA256 signed session cookie (`HttpOnly`, `SameSite=Strict`), five wrong PINs lock the
 client out (1 min, growing to 15), requests need the `X-Rt` header (CSRF guard). Updates download the official
 `tailscale_<ver>_arm64.tgz`, verify its sha256 and swap the binaries keeping `.bak` copies (`rt update` runs the same code).
+
+
+## Diagnostic credential handling
+
+The web panel returns configuration through its authenticated system-information endpoint. Before that configuration is exposed, values are copied through the standard-library redaction helper. Tailscale auth keys, token/password/secret flags and sensitive URL query values are replaced with a fixed marker; the live configuration file is not modified. The helper is covered by host tests and is not a substitute for keeping state, PIN and key files private.
