@@ -22,6 +22,8 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+
+from redaction import redact_config
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
@@ -298,7 +300,7 @@ def summarize_status():
 
 # ---------------------------------------------------------------- sysinfo ---
 def sysinfo():
-    info = {"conf": conf_read()}
+    info = {"conf": redact_config(conf_read())}
     try:
         info["hostname"] = open("/proc/sys/kernel/hostname").read().strip()
         info["uptime"] = int(float(open("/proc/uptime").read().split()[0]))
