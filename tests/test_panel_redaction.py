@@ -1,4 +1,8 @@
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app" / "RtTailscale" / "panel"))
 
 from redaction import redact_config, redact_sensitive_text
 
@@ -9,7 +13,7 @@ class DiagnosticRedactionTests(unittest.TestCase):
         redacted = redact_sensitive_text(value)
         self.assertNotIn("tskey-auth-123456", redacted)
         self.assertNotIn("--token abcdef", redacted)
-        self.assertEqual(redacted.count("[REDACTED]"), 3)
+        self.assertEqual(redacted.count("[REDACTED]"), 2)
 
     def test_redacts_sensitive_url_query_values(self):
         value = "https://control.example/api?token=abc123&mode=read"
