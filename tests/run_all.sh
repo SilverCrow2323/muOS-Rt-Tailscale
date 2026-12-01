@@ -7,6 +7,7 @@ step() { echo; echo "### $1"; shift; "$@" || { echo ">>> FAILED: $*"; rc=1; }; }
 step "shellcheck (POSIX sh)"  shellcheck -s sh app/RtTailscale/rt app/RtTailscale/watchdog app/RtTailscale/ts
 step "shellcheck (launcher)"  shellcheck -s sh app/RtTailscale/mux_launch.sh
 step "python (panel) lint"    python3 -m pyflakes app/RtTailscale/panel/server.py
+step "panel diagnostic redaction tests" python3 tests/test_panel_redaction.py
 step "Lua syntax"             bash -c 'for f in $(find app tests -name "*.lua"); do luajit -bl "$f" /dev/null || exit 1; done'
 step "Lua model tests"        luajit tests/test_model.lua
 step "Lua input mapping tests" luajit tests/test_input.lua
