@@ -73,4 +73,15 @@ grep -Fxq 'sentinel=temp-keep' "$TMP/outside.tmp"
 rm "$TMP/app/config/rt.conf.tmp"
 echo "PASS: symlinked temporary file rejected without changing its target"
 
+# Oversized or non-regular configuration files must fail closed before parsing.
+cp "$TMP/app/config/rt.conf" "$TMP/rt.conf.saved"
+dd if=/dev/zero of="$TMP/app/config/rt.conf" bs=65537 count=1 2>/dev/null
+if RT_RUN="$TMP/run7" RT_RUNDIR="$TMP/rundir7" RT_INIT_DIR="$TMP/init7" \
+    "$TMP/app/rt" conf get HTTP_PROXY >/dev/null; then
+    echo "oversized config file was accepted" >&2
+    exit 1
+fi
+mv "$TMP/rt.conf.saved" "$TMP/app/config/rt.conf"
+echo "PASS: oversized config rejected before parsing"
+
 echo "config permissions and path-safety tests passed"
