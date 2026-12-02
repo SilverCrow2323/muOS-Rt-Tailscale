@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased security hardening
+
+- Defer creation of the application config directory until after path-safety checks; reject a symlinked config directory or temporary config file before any secret write.
+- Add shell regressions that verify an external sentinel remains unchanged for both redirected paths.
+
 ## 0.2.0 — 2026-11-17
 
 ### muOS Andromeda controls and readability
