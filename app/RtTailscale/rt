@@ -45,6 +45,11 @@ CONF_PATH_SAFE() {
 	[ ! -L "$APP_DIR/config" ] || return 1
 	[ ! -L "$CONF" ] || return 1
 	[ ! -L "$CONF.tmp" ] || return 1
+	if [ -e "$CONF" ]; then
+		[ -f "$CONF" ] || return 1
+		_CONF_BYTES=$(wc -c <"$CONF" 2>/dev/null) || return 1
+		[ "$_CONF_BYTES" -le "$CONF_MAX_BYTES" ] || return 1
+	fi
 }
 
 CONF_KEY_SAFE() {
