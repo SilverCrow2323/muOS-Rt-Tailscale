@@ -84,4 +84,16 @@ fi
 mv "$TMP/rt.conf.saved" "$TMP/app/config/rt.conf"
 echo "PASS: oversized config rejected before parsing"
 
+# A FIFO is not a regular config file and must be rejected without blocking.
+mv "$TMP/app/config/rt.conf" "$TMP/app/config/rt.conf.saved"
+mkfifo "$TMP/app/config/rt.conf"
+if RT_RUN="$TMP/run8" RT_RUNDIR="$TMP/rundir8" RT_INIT_DIR="$TMP/init8" \
+    "$TMP/app/rt" conf get HTTP_PROXY >/dev/null 2>&1; then
+    echo "FIFO configuration file was accepted" >&2
+    exit 1
+fi
+rm "$TMP/app/config/rt.conf"
+mv "$TMP/app/config/rt.conf.saved" "$TMP/app/config/rt.conf"
+echo "PASS: non-regular FIFO config rejected without reading"
+
 echo "config permissions and path-safety tests passed"
